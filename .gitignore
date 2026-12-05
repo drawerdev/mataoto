@@ -1,0 +1,22 @@
+# Gradle / ビルド生成物
+.gradle/
+build/
+.kotlin/
+/captures
+.externalNativeBuild
+.cxx
+
+# 端末固有の設定（SDK パス等）
+/local.properties
+
+# IDE（コードスタイルだけ共有）
+.idea/*
+!.idea/codeStyles/
+*.iml
+
+.DS_Store
+
+# 製品版の署名鍵とパスワード（絶対にコミットしない）
+keystore.properties
+*.jks
+*.keystore
