@@ -40,6 +40,31 @@ Plays the music files already on your phone. Big type slides sideways across pan
 
 Mataoto is an independent app. It is not affiliated with Microsoft, Sony or Google.
 
+### Download
+
+Get the APK from [Releases](https://github.com/drawerdev/mataoto/releases/latest) and follow the [steps on the website](https://mataoto.netlify.app/en/#install). Android 5.0 or later; tested on real phones from Android 5.1 to 17. On Android 7.0 and earlier, GitHub may show a certificate warning, so use https://mataoto.netlify.app/ instead. Releases and that website are the only official sources.
+
+### Designed for
+
+| | |
+|---|---|
+| minSdk | 21 (Android 5.0) |
+| targetSdk | 36 (Android 16) |
+
+### Permissions
+
+The app has no `INTERNET` permission, so it cannot go online.
+
+| Permission | Why |
+|---|---|
+| `android.permission.READ_EXTERNAL_STORAGE` | Android 12L and older only (`maxSdkVersion` 32): reading the music files on the phone. |
+| `android.permission.WRITE_EXTERNAL_STORAGE` | Android 5.x only (`maxSdkVersion` 22): the system makes missing album-art thumbnails on the spot, and Android 5.x asks the caller for write access. Without it the art does not show. |
+| `android.permission.READ_MEDIA_AUDIO` | Android 13 and later: reading the music files on the phone. |
+| `android.permission.POST_NOTIFICATIONS` | Android 13 and later: showing the playback notification. |
+| `android.permission.FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Keeping music playing in the background (the playback service). |
+| `android.permission.MODIFY_AUDIO_SETTINGS` | The equalizer (audio effects). |
+| `android.permission.ACCESS_NOTIFICATION_POLICY` | Quiet mode: muting the ringtone changes the ringer mode, which needs access to the notification policy. |
+
 ### Is it safe?
 
 - **The source is here.** You can read it and build it yourself.
@@ -53,18 +78,9 @@ Mataoto is an independent app. It is not affiliated with Microsoft, Sony or Goog
 
 Builds you make yourself are signed with your own key, so they can't be installed over the official APK.
 
-### Install
-
-Get the APK from [Releases](https://github.com/drawerdev/mataoto/releases/latest) and follow the [steps on the website](https://mataoto.netlify.app/en/#install). Android 5.0 or later; tested on real phones from Android 5.1 to 17. On Android 7.0 and earlier, GitHub may show a certificate warning, so use https://mataoto.netlify.app/ instead. Releases and that website are the only official sources.
-
-### Designed for
-
-| | |
-|---|---|
-| minSdk | 21 (Android 5.0) |
-| targetSdk | 36 (Android 16) |
-
 ### Tested by the author
+
+I design the app and test every release on my own old phones.
 
 | Device | Android | How | What was checked | Date |
 |---|---|---|---|---|
@@ -93,9 +109,9 @@ Needs JDK 21 and the Android SDK (compileSdk 36).
 
 The APK is written to `app/build/outputs/apk/debug/`. Modules: `:app` (screens), `:core:designsystem` (theme and components), `:core:player` (Media3 playback service, MediaStore, settings).
 
-### About the code
+There are only a few automated tests so far.
 
-I use AI in development. I design the app and test every release on my own old phones. There are only a few automated tests so far.
+### Report a problem
 
 Reports are welcome: [Issues](https://github.com/drawerdev/mataoto/issues) or the [form](https://docs.google.com/forms/d/e/1FAIpQLSf_zoyWq96qTkPaVP3LHtkUCGloQqXUa2P9kBcE_pbT9mfy3Q/viewform). This is a one-person project, so replies usually come on weekends, and I may be slow with pull requests.
 
@@ -103,7 +119,21 @@ Reports are welcome: [Issues](https://github.com/drawerdev/mataoto/issues) or th
 
 GPL-3.0-or-later (GNU General Public License v3.0 or later). See `LICENSE`. If you distribute a modified version, please do not use the Mataoto name or icon, so people can tell it apart from the official app. Bundled font: Open Sans (SIL Open Font License 1.1). Libraries: AndroidX, Jetpack Compose, Media3, Kotlin, Coil (Apache License 2.0). See `NOTICE`.
 
-By drawerdev · [Official accounts](https://mataoto.netlify.app/en/#official) · [Support](https://ofuse.me/drawerdev) (optional, changes nothing in the app).
+AI is used in development.
+
+### Other apps by drawerdev
+
+- [Mataoto Lite](https://github.com/drawerdev/mataotolite) — A light music player and home screen for old Android phones. (Android 2.1–14)
+- [Kurakagi](https://github.com/drawerdev/kurakagi) — An offline two-factor authenticator (TOTP) for old Android phones. (Android 2.1+)
+- [HauntChat](https://github.com/drawerdev/hauntchat) — AI chat for old Android phones. Bring your own key. (Android 2.3+)
+
+See <https://drawerdev.github.io/> for the full list.
+
+### Support
+
+If you like the app, you can support drawerdev on [OFUSE](https://ofuse.me/drawerdev) (optional, changes nothing in the app).
+
+Mataoto's official accounts are listed [on the website](https://mataoto.netlify.app/en/#official).
 
 ---
 
@@ -113,15 +143,7 @@ By drawerdev · [Official accounts](https://mataoto.netlify.app/en/#official) ·
 
 個人が作っているアプリです。Microsoft、Sony、Google とは関係ありません。
 
-### 安全ですか？
-
-- **ソースコードはここにあります。** 読むことも、自分でビルドすることもできます。
-- **インターネット権限がありません。** Android の仕組みとして、アプリは通信できません。
-- **広告・解析・アカウント登録はありません。** APK と署名証明書の SHA-256 は上の表のとおりです。
-
-自分でビルドした APK は、自分の鍵で署名されます。公式の APK の上からは入れられません。
-
-### 入れ方
+### 入手
 
 [Releases](https://github.com/drawerdev/mataoto/releases/latest) から APK を入手して、[Web サイトの手順](https://mataoto.netlify.app/#install)のとおりに入れてください。Android 5.0 以上。Android 7.0 以下では GitHub で証明書の警告が出ることがあるので、https://mataoto.netlify.app/ を使ってください。公式の入手先は、ここの Releases とこの Web サイトだけです。
 
@@ -132,7 +154,31 @@ By drawerdev · [Official accounts](https://mataoto.netlify.app/en/#official) ·
 | minSdk | 21（Android 5.0） |
 | targetSdk | 36（Android 16） |
 
+### 権限
+
+アプリに `INTERNET` の権限はありません。通信はできません。
+
+| 権限 | 使う理由 |
+|---|---|
+| `android.permission.READ_EXTERNAL_STORAGE` | Android 12L 以前だけ（`maxSdkVersion` 32）。端末の中の音楽ファイルを読むため。 |
+| `android.permission.WRITE_EXTERNAL_STORAGE` | Android 5.x だけ（`maxSdkVersion` 22）。まだ作っていないアルバムアートの縮小画像を、システムがその場で作るとき、5.x は呼び出し側に書き込み権限を求めるため。無いとアートが出ません。 |
+| `android.permission.READ_MEDIA_AUDIO` | Android 13 以降。端末の中の音楽ファイルを読むため。 |
+| `android.permission.POST_NOTIFICATIONS` | Android 13 以降。再生中の通知を出すため。 |
+| `android.permission.FOREGROUND_SERVICE`・`FOREGROUND_SERVICE_MEDIA_PLAYBACK` | 裏でも音楽を鳴らし続けるため（再生サービス）。 |
+| `android.permission.MODIFY_AUDIO_SETTINGS` | イコライザー（音の効果）のため。 |
+| `android.permission.ACCESS_NOTIFICATION_POLICY` | quiet mode のため。着信音を消すと着信モードが変わるので、通知ポリシーへのアクセスが要ります。 |
+
+### 安全ですか？
+
+- **ソースコードはここにあります。** 読むことも、自分でビルドすることもできます。
+- **インターネット権限がありません。** Android の仕組みとして、アプリは通信できません。
+- **広告・解析・アカウント登録はありません。** APK と署名証明書の SHA-256 は上の表のとおりです。
+
+自分でビルドした APK は、自分の鍵で署名されます。公式の APK の上からは入れられません。
+
 ### 作者が確かめた範囲
+
+設計と確認は作者がして、版を出すたびに、作者の古い端末で確かめています。
 
 | 機種 | Android | 確かめ方 | 何を確かめたか | 日付 |
 |---|---|---|---|---|
@@ -151,9 +197,19 @@ By drawerdev · [Official accounts](https://mataoto.netlify.app/en/#official) ·
 
 お使いの端末で動きましたか？ Issue の「動作の報告」か、<https://drawerdev.github.io/> のフォームで知らせてください。
 
-### コードについて
+### ビルド
 
-開発に AI を使っています。設計と確認は作者がして、版を出すたびに、作者の古い端末で確かめています。自動のテストはまだ少しだけです。
+必要なもの: JDK 21 と Android SDK（compileSdk 36）。
+
+```
+./gradlew assembleDebug
+```
+
+APK は `app/build/outputs/apk/debug/` にできます。モジュール: `:app`（画面）、`:core:designsystem`（テーマと部品）、`:core:player`（Media3 の再生サービス、MediaStore、設定）。
+
+自動のテストはまだ少しだけです。
+
+### 問題の報告
 
 報告は [Issues](https://github.com/drawerdev/mataoto/issues) か[フォーム](https://docs.google.com/forms/d/e/1FAIpQLSf_zoyWq96qTkPaVP3LHtkUCGloQqXUa2P9kBcE_pbT9mfy3Q/viewform)へ。一人で作っているので、返事は週末が多いです。
 
@@ -161,4 +217,18 @@ By drawerdev · [Official accounts](https://mataoto.netlify.app/en/#official) ·
 
 GPL-3.0-or-later（GNU General Public License v3.0 以降。`LICENSE`）。改変した物を配るときは、Mataoto の名前とアイコンを使わないでください（本物と見分けられるようにするため）。同梱フォントは Open Sans（SIL Open Font License 1.1）、ライブラリは Apache License 2.0 です。詳しくは `NOTICE`。
 
-作者: drawerdev ・ [公式のアカウント](https://mataoto.netlify.app/#official) ・ [応援](https://ofuse.me/drawerdev)（任意。アプリの機能は変わりません）
+開発に AI を使っています。
+
+### drawerdev のほかのアプリ
+
+- [Mataoto Lite](https://github.com/drawerdev/mataotolite) — 古い Android のための、ホーム画面にもなる軽い音楽プレイヤー。（Android 2.1–14）
+- [Kurakagi](https://github.com/drawerdev/kurakagi) — 古い Android のための、通信しない 2 段階認証（TOTP）。（Android 2.1+）
+- [HauntChat](https://github.com/drawerdev/hauntchat) — 古い Android で使える AI チャット。キーは自分で用意します。（Android 2.3+）
+
+一覧は <https://drawerdev.github.io/> にあります。
+
+### 応援
+
+気に入ったら、[OFUSE](https://ofuse.me/drawerdev) で drawerdev を応援できます（任意。アプリの機能は変わりません）。
+
+Mataoto の公式のアカウントは[サイト](https://mataoto.netlify.app/#official)に載っています。
