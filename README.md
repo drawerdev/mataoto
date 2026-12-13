@@ -115,6 +115,8 @@ There are only a few automated tests so far.
 
 Reports are welcome: [Issues](https://github.com/drawerdev/mataoto/issues) or the [form](https://docs.google.com/forms/d/e/1FAIpQLSf_zoyWq96qTkPaVP3LHtkUCGloQqXUa2P9kBcE_pbT9mfy3Q/viewform). This is a one-person project, so replies usually come on weekends, and I may be slow with pull requests.
 
+Found a security problem? Please do not open a public issue. See [SECURITY.md](.github/SECURITY.md).
+
 ### License
 
 GPL-3.0-or-later (GNU General Public License v3.0 or later). See `LICENSE`. If you distribute a modified version, please do not use the Mataoto name or icon, so people can tell it apart from the official app. Bundled font: Open Sans (SIL Open Font License 1.1). Libraries: AndroidX, Jetpack Compose, Media3, Kotlin, Coil (Apache License 2.0). See `NOTICE`.
@@ -212,6 +214,8 @@ APK は `app/build/outputs/apk/debug/` にできます。モジュール: `:app`
 ### 問題の報告
 
 報告は [Issues](https://github.com/drawerdev/mataoto/issues) か[フォーム](https://docs.google.com/forms/d/e/1FAIpQLSf_zoyWq96qTkPaVP3LHtkUCGloQqXUa2P9kBcE_pbT9mfy3Q/viewform)へ。一人で作っているので、返事は週末が多いです。
+
+セキュリティの問題は、公開の issue に書かず、[SECURITY.md](.github/SECURITY.md) の方法で知らせてください。
 
 ### ライセンス
 
