@@ -46,6 +46,8 @@ Get the APK from [Releases](https://github.com/drawerdev/mataoto/releases/latest
 
 ### Designed for
 
+Runs on Android 5.0, 5.1, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 and 17 (Lollipop and later). One APK.
+
 | | |
 |---|---|
 | minSdk | 21 (Android 5.0) |
@@ -150,6 +152,8 @@ Mataoto's official accounts are listed [on the website](https://mataoto.netlify.
 [Releases](https://github.com/drawerdev/mataoto/releases/latest) から APK を入手して、[Web サイトの手順](https://mataoto.netlify.app/#install)のとおりに入れてください。Android 5.0 以上。Android 7.0 以下では GitHub で証明書の警告が出ることがあるので、https://mataoto.netlify.app/ を使ってください。公式の入手先は、ここの Releases とこの Web サイトだけです。
 
 ### 設計の対象
+
+Android 5.0、5.1、6、7、8、9、10、11、12、13、14、15、16、17 で使えるように作っています（Lollipop 以降、APK は 1 本）。
 
 | | |
 |---|---|
