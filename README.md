@@ -129,7 +129,7 @@ AI is used in development.
 
 - [Mataoto Lite](https://github.com/drawerdev/mataotolite) — A light music player and home screen for old Android phones. (Android 2.1–14)
 - [Kurakagi](https://github.com/drawerdev/kurakagi) — An offline two-factor authenticator (TOTP) for old Android phones. (Android 2.1+)
-- [HauntChat](https://github.com/drawerdev/hauntchat) — AI chat for old Android phones. Bring your own key. (Android 2.3+)
+- [HauntChat](https://github.com/drawerdev/hauntchat) — AI chat for old Android phones. Start free, or bring your own key. (Android 2.3+)
 
 See <https://drawerdev.github.io/> for the full list.
 
@@ -231,7 +231,7 @@ GPL-3.0-or-later（GNU General Public License v3.0 以降。`LICENSE`）。改�
 
 - [Mataoto Lite](https://github.com/drawerdev/mataotolite) — 古い Android のための、ホーム画面にもなる軽い音楽プレイヤー。（Android 2.1–14）
 - [Kurakagi](https://github.com/drawerdev/kurakagi) — 古い Android のための、通信しない 2 段階認証（TOTP）。（Android 2.1+）
-- [HauntChat](https://github.com/drawerdev/hauntchat) — 古い Android で使える AI チャット。キーは自分で用意します。（Android 2.3+）
+- [HauntChat](https://github.com/drawerdev/hauntchat) — 古い Android で使える AI チャット。無料で始められます。自分のキーも使えます。（Android 2.3+）
 
 一覧は <https://drawerdev.github.io/> にあります。
 
