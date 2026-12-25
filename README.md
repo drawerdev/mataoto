@@ -70,12 +70,12 @@ The app has no `INTERNET` permission, so it cannot go online.
 ### Is it safe?
 
 - **The source is here.** You can read it and build it yourself.
-- **No INTERNET permission:** Android does not let the app go online. See `app/src/main/AndroidManifest.xml`, or [the report](https://www.virustotal.com/gui/file/42e65416a250f9235b0146b612fba67bb595d0c38dbdbb87c558610ff9eef001), DETAILS → Permissions.
+- **No INTERNET permission:** Android does not let the app go online. See `app/src/main/AndroidManifest.xml`.
 - **No ads, analytics or accounts.**
 
 | | SHA-256 |
 |---|---|
-| APK (1.0.0-beta.2) | `42e65416a250f9235b0146b612fba67bb595d0c38dbdbb87c558610ff9eef001` |
+| APK (1.0.0-beta.3) | `d260e331348977233007edfbd6a875f0e6a5a396181b22d3b1a63fafb2ac495c` |
 | Signing certificate (same for every version) | `75c9bbd7733633dfb4e1f49ad822455416d1af53c8550d6bfe03525d5ac3848e` |
 
 Builds you make yourself are signed with your own key, so they can't be installed over the official APK.
@@ -87,7 +87,7 @@ I design the app and test every release on my own old phones.
 | Device | Android | How | What was checked | Date |
 |---|---|---|---|---|
 | Vodafone VFD 200 (320×480) | 5.1 | real phone | New install of beta.2. The rows on the "about" screen fit on the screen in Japanese and English. | 2026-11 |
-| Sony Xperia Z5 Compact (SO-02H) | 7.0 | real phone | beta.2 over beta.1: settings, pins and the default home kept. "website" and "report" in Settings open. With no browser installed, it does not crash and shows a message. | 2026-11 |
+| Sony Xperia Z5 Compact (SO-02H) | 7.0 | real phone | beta.3 over beta.2: starts, music permission and the default home kept, page swipes. | 2026-12 |
 | Sony Xperia X Compact (SO-02J) | 8.0 | real phone | beta.2 over beta.1: settings, pins and the home kept. "website" and "report" in Settings open. With no browser installed, it does not crash. | 2026-11 |
 | Pixel 6 | 17 | real phone | beta.2 over beta.1: settings (accent color, last song and so on) kept. "website" in Settings opens the download page, in English when the app is in English. "report" opens the form with the app name, phone model, Android version and app version filled in. | 2026-11 |
 
@@ -189,7 +189,7 @@ Android 5.0、5.1、6、7、8、9、10、11、12、13、14、15、16、17 で使
 | 機種 | Android | 確かめ方 | 何を確かめたか | 日付 |
 |---|---|---|---|---|
 | Vodafone VFD 200（320×480） | 5.1 | 実機 | beta.2 を新しく入れた。「このアプリについて」の行が、日本語・英語とも画面からはみ出さない | 2026-11 |
-| Sony Xperia Z5 Compact（SO-02H） | 7.0 | 実機 | beta.1 の上に beta.2: 設定・ピン留め・既定のホームが残る。「公式サイト」「動作を報告」が開く。ブラウザが無くても落ちず、案内が出る | 2026-11 |
+| Sony Xperia Z5 Compact（SO-02H） | 7.0 | 実機 | beta.2 の上に beta.3: 起動する。音楽の権限と既定のホームが残る。ページの横送り | 2026-12 |
 | Sony Xperia X Compact（SO-02J） | 8.0 | 実機 | beta.1 の上に beta.2: 設定・ピン留め・ホームが残る。「公式サイト」「動作を報告」が開く。ブラウザが無くても落ちない | 2026-11 |
 | Pixel 6 | 17 | 実機 | beta.1 の上に beta.2: 設定（アクセントカラー・最後の曲など）が残る。「公式サイト」で配布ページが開き、英語の表示なら英語のページが開く。「動作を報告」でフォームが開き、アプリ名・機種・Android の版・アプリの版が入っている | 2026-11 |
 

@@ -22,8 +22,8 @@ android {
         applicationId = "io.github.drawerdev.musicplayer"
         minSdk = 21
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0.0-beta.2"
+        versionCode = 3
+        versionName = "1.0.0-beta.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -96,6 +96,9 @@ dependencies {
     
     // DataStore
     implementation("androidx.datastore:datastore-preferences:1.1.1")
+
+    // baseline-prof.txt（先に機械語にする一覧）を端末へ書き込む。Compose が連れてくる 1.3 は Android 15 に対応していない
+    implementation(libs.androidx.profileinstaller)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

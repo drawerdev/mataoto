@@ -61,7 +61,7 @@ fun PlaylistDetailScreen(
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding(),
-            contentPadding = PaddingValues(start = MetroSpacing.pageMargin, end = MetroSpacing.pageMargin, bottom = MINI_PLAYER_CLEARANCE),
+            contentPadding = PaddingValues(start = MetroSpacing.pageMargin, end = MetroSpacing.pageMargin, bottom = miniPlayerClearance()),
             verticalArrangement = Arrangement.spacedBy(MetroSpacing.itemGap)
         ) {
             item(key = "header") {
@@ -104,8 +104,6 @@ fun PlaylistDetailScreen(
             onOpenPlayer = onOpenPlayer,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
-                .padding(bottom = 12.dp)
         )
 
         menuSong?.let { song ->

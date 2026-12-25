@@ -65,6 +65,9 @@ data class AppStrings(
     val animationsDesc: String,
     val discRotation: String,
     val discRotationDesc: String,
+    val miniDiscSize: String,
+    val miniDiscSizeDesc: String,
+    val miniDiscSizes: List<String>,
     // equalizer
     val enableEqualizer: String,
     val preset: String,
@@ -177,7 +180,14 @@ data class AppStrings(
     val unpinFromStart: String,
     val hideApp: String,
     val unhideApp: String,
-    val back: String
+    val back: String,
+    // ミニプレーヤー・卓上画面
+    val play: String,
+    val pause: String,
+    val nextTrack: String,
+    val previousTrack: String,
+    val openNowPlaying: String,
+    val nightMode: String
 )
 
 val EnglishStrings = AppStrings(
@@ -218,6 +228,9 @@ val EnglishStrings = AppStrings(
     animationsDesc = "tile tilt, list and pivot transitions",
     discRotation = "spinning disc",
     discRotationDesc = "spin the album art disc while playing. a little heavier on older phones. it stays still when animations are turned off in the phone's own settings, even if this is on. the accent ring around the disc shows that music is playing either way",
+    miniDiscSize = "mini player disc size",
+    miniDiscSizeDesc = "size of the disc in the bar at the bottom. on small screens it stops growing where the title and buttons still fit",
+    miniDiscSizes = listOf("small", "standard", "large", "extra large"),
     enableEqualizer = "enable equalizer",
     preset = "preset",
     bands = "bands",
@@ -289,7 +302,7 @@ val EnglishStrings = AppStrings(
     outputUsb = "USB",
     outputOther = "other",
     showDeviceInfo = "device name on start",
-    showDeviceInfoDesc = "show phone model and Android version under the clock",
+    showDeviceInfoDesc = "when this app is the home screen, show phone model and Android version under the clock. without the clock, nothing is shown",
     noMusicFound = "no music files found",
     noMusicHint = "copy MP3, FLAC or M4A files into the phone's Music folder, then tap reload",
     showDemoLibrary = "preview with demo library",
@@ -320,7 +333,13 @@ val EnglishStrings = AppStrings(
     unpinFromStart = "unpin from start",
     hideApp = "hide",
     unhideApp = "move back to apps",
-    back = "back"
+    back = "back",
+    play = "play",
+    pause = "pause",
+    nextTrack = "next track",
+    previousTrack = "previous track",
+    openNowPlaying = "open now playing",
+    nightMode = "night view"
 )
 
 val JapaneseStrings = AppStrings(
@@ -361,6 +380,9 @@ val JapaneseStrings = AppStrings(
     animationsDesc = "タイルの傾き、リストとタブの切り替え効果",
     discRotation = "CD を回す",
     discRotationDesc = "再生中、アルバムアートの CD を回します。古い端末では少し重くなります。端末本体の設定でアニメーションを切っていると、ここがオンでも回りません。どちらの場合も、再生中は CD の縁がアクセント色になります",
+    miniDiscSize = "ミニプレーヤーの CD の大きさ",
+    miniDiscSizeDesc = "画面の下のミニプレーヤーに出る CD の大きさです。小さい画面では、曲名とボタンが入る大きさまでにします",
+    miniDiscSizes = listOf("小", "標準", "大", "特大"),
     enableEqualizer = "イコライザーを有効にする",
     preset = "プリセット",
     bands = "バンド",
@@ -432,7 +454,7 @@ val JapaneseStrings = AppStrings(
     outputUsb = "USB",
     outputOther = "その他",
     showDeviceInfo = "start に機種名を表示",
-    showDeviceInfoDesc = "時計の下に端末の型番と Android のバージョンを出します",
+    showDeviceInfoDesc = "ホーム画面として使うとき、時計の下に端末の型番と Android のバージョンを出します。時計が無いときは出ません",
     noMusicFound = "音楽ファイルが見つかりません",
     noMusicHint = "端末の Music フォルダに MP3・FLAC・M4A などの曲を入れて「再読み込み」を押してください",
     showDemoLibrary = "デモの画面を見る",
@@ -463,7 +485,13 @@ val JapaneseStrings = AppStrings(
     unpinFromStart = "start から外す",
     hideApp = "隠す",
     unhideApp = "apps に戻す",
-    back = "戻る"
+    back = "戻る",
+    play = "再生",
+    pause = "一時停止",
+    nextTrack = "次の曲",
+    previousTrack = "前の曲",
+    openNowPlaying = "再生画面を開く",
+    nightMode = "夜の表示"
 )
 
 fun stringsFor(language: AppLanguage): AppStrings = when (language) {

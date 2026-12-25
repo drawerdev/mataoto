@@ -85,7 +85,7 @@ fun SettingsScreen(viewModel: MainViewModel, navController: NavController, heade
             // ステータスバーのインセットは HomeScreen のヘッダー側で適用済み。
             // ここで重ねると設定タブだけ上端がずれるので適用しない。
             .navigationBarsPadding(),
-        contentPadding = PaddingValues(start = MetroSpacing.pageMargin, top = if (header != null) 0.dp else 40.dp, end = MetroSpacing.pageMargin, bottom = MINI_PLAYER_CLEARANCE),
+        contentPadding = PaddingValues(start = MetroSpacing.pageMargin, top = if (header != null) 0.dp else 40.dp, end = MetroSpacing.pageMargin, bottom = miniPlayerClearance()),
         verticalArrangement = Arrangement.spacedBy(0.dp)
     ) {
         header?.let { item(key = "header") { it() } }
@@ -338,6 +338,27 @@ fun SettingsScreen(viewModel: MainViewModel, navController: NavController, heade
                 checked = discRotationEnabled,
                 onCheckedChange = { viewModel.saveDiscRotationEnabled(it) }
             )
+        }
+
+        // --- Mini player disc size ---
+        item {
+            val miniDiscStep by viewModel.miniPlayerDiscSize.collectAsState()
+            SettingsItemLabel(strings.miniDiscSize, strings.miniDiscSizeDesc)
+            // 英語では 1 行に入らないので折り返す
+            @OptIn(ExperimentalLayoutApi::class)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(bottom = MetroSpacing.rowPadding)
+            ) {
+                strings.miniDiscSizes.forEachIndexed { step, name ->
+                    ChoiceChip(
+                        label = name,
+                        selected = miniDiscStep == step,
+                        onClick = { viewModel.saveMiniPlayerDiscSize(step) }
+                    )
+                }
+            }
         }
 
         // --- Show device info on start ---
@@ -603,7 +624,9 @@ private fun OutputInfo() {
         val stop = AudioOutputs.watch(context) { kinds = AudioOutputs.currentKinds(context) }
         onDispose { stop() }
     }
-    val sampleRate = remember { AudioOutputs.outputSampleRate(context) }
+    var sampleRate by remember { mutableStateOf(AudioOutputs.outputSampleRate(context)) }
+    // ページは捨てずに持つので、開くたびに読み直す
+    OnPageVisibility { visible -> if (visible) sampleRate = AudioOutputs.outputSampleRate(context) }
 
     val external = kinds - AudioOutputs.Kind.SPEAKER
     val active = if (external.isNotEmpty()) external else setOf(AudioOutputs.Kind.SPEAKER)

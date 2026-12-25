@@ -4,18 +4,25 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import io.github.drawerdev.musicplayer.core.designsystem.theme.MetroSpacing
 import io.github.drawerdev.musicplayer.core.designsystem.theme.MetroThemeType
 import io.github.drawerdev.musicplayer.core.designsystem.theme.MoriginalTheme
 import io.github.drawerdev.musicplayer.core.player.data.themeDataStore
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.dp
 import io.github.drawerdev.musicplayer.ui.screen.AlbumDetailScreen
 import io.github.drawerdev.musicplayer.ui.screen.ArtistDetailScreen
 import io.github.drawerdev.musicplayer.ui.screen.DeskClockScreen
 import io.github.drawerdev.musicplayer.ui.screen.EqualizerScreen
 import io.github.drawerdev.musicplayer.ui.screen.HomeScreen
 import io.github.drawerdev.musicplayer.ui.screen.LicensesScreen
+import io.github.drawerdev.musicplayer.ui.screen.LocalMiniPlayerDiscSize
+import io.github.drawerdev.musicplayer.ui.screen.miniDiscSizeDp
+import io.github.drawerdev.musicplayer.ui.screen.miniPlayerSideGap
+import io.github.drawerdev.musicplayer.ui.screen.miniPlayerTextInset
 import io.github.drawerdev.musicplayer.ui.screen.PlayerScreen
 import io.github.drawerdev.musicplayer.ui.screen.PlaylistDetailScreen
 
@@ -29,6 +36,7 @@ fun MoriginalApp(viewModel: MainViewModel) {
     val accentColor by viewModel.accentColor.collectAsState()
     val language by viewModel.language.collectAsState()
     val animationsEnabled by viewModel.animationsEnabled.collectAsState()
+    val miniPlayerDiscStep by viewModel.miniPlayerDiscSize.collectAsState()
     val goHomeRequests by viewModel.goHomeRequests.collectAsState()
     val openPlayerRequests by viewModel.openPlayerRequests.collectAsState()
 
@@ -60,6 +68,13 @@ fun MoriginalApp(viewModel: MainViewModel) {
         themeType = MetroThemeType.DEEP_TEAL,
         accentColorOverride = accentColor
     ) {
+    // ミニプレーヤーの CD の大きさは余白（狭い画面かどうか）にもよるので、テーマの内側で配る
+    val miniPlayerDiscDp = miniDiscSizeDp(
+        miniPlayerDiscStep,
+        LocalConfiguration.current.screenWidthDp,
+        (miniPlayerSideGap(MetroSpacing.pageMargin) + miniPlayerTextInset(MetroSpacing.pageMargin)).value.toInt()
+    )
+    androidx.compose.runtime.CompositionLocalProvider(LocalMiniPlayerDiscSize provides miniPlayerDiscDp.dp) {
         NavHost(navController = navController, startDestination = "home") {
             composable("home") {
                 HomeScreen(navController = navController, viewModel = viewModel)
@@ -68,7 +83,8 @@ fun MoriginalApp(viewModel: MainViewModel) {
                 PlayerScreen(
                     viewModel = viewModel,
                     onBack = { navController.popFrom(it) },
-                    onOpenEqualizer = { navController.navigate("equalizer") }
+                    onOpenEqualizer = { navController.navigate("equalizer") },
+                    onOpenClock = { navController.navigate("desk_clock") { launchSingleTop = true } }
                 )
             }
             composable("artist_detail/{artistName}") { backStackEntry ->
@@ -102,11 +118,18 @@ fun MoriginalApp(viewModel: MainViewModel) {
             composable("licenses") {
                 LicensesScreen(onBack = { navController.popFrom(it) })
             }
-            composable("desk_clock") {
+            composable("desk_clock") { entry ->
                 DeskClockScreen(
                     viewModel = viewModel,
-                    onBack = { navController.popFrom(it) },
-                    onOpenPlayer = { navController.navigate("player") }
+                    onBack = { navController.popFrom(entry) },
+                    // 再生画面と時計を行き来しても画面が積み重ならないように、再生画面から来たときは戻る
+                    onOpenPlayer = {
+                        if (navController.previousBackStackEntry?.destination?.route == "player") {
+                            navController.popFrom(entry)
+                        } else {
+                            navController.navigate("player")
+                        }
+                    }
                 )
             }
             composable("playlist_detail/{playlistId}") { backStackEntry ->
@@ -119,6 +142,7 @@ fun MoriginalApp(viewModel: MainViewModel) {
                 )
             }
         }
+    }
     }
     }
 }

@@ -1,0 +1,11 @@
+# 入れた端末で先に機械語にしておくクラスとメソッドの一覧。
+# Compose などのライブラリの分は各ライブラリに入っている。ここには、入っていないこのアプリ自身と横送り（pager）を足す。
+# 名前は難読化の前のもので書く。ビルドのときに R8 が短い名前へ直す。
+HSPLio/github/drawerdev/musicplayer/**->**(**)**
+Lio/github/drawerdev/musicplayer/**;
+HSPLandroidx/compose/foundation/pager/**->**(**)**
+Landroidx/compose/foundation/pager/**;
+HSPLandroidx/compose/foundation/gestures/snapping/**->**(**)**
+Landroidx/compose/foundation/gestures/snapping/**;
+HSPLandroidx/compose/foundation/lazy/**->**(**)**
+Landroidx/compose/foundation/lazy/**;

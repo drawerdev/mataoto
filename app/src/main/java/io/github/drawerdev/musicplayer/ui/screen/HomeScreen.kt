@@ -30,11 +30,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -145,9 +140,13 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
     // music home を有効にしているときだけ、左端に apps ページを出す。起動時は start から始める
     val homeModeEnabled by viewModel.homeModeEnabled.collectAsState()
     val isDefaultHome by viewModel.isDefaultHome.collectAsState()
-    val tabs = buildList {
-        if (homeModeEnabled) add(TAB_APPS)
-        addAll(listOf(TAB_START, TAB_TRACKS, TAB_ARTISTS, TAB_ALBUMS, TAB_PLAYLISTS, TAB_SETTINGS))
+    // 実際にホーム画面として働いているか
+    val actsAsHome = homeModeEnabled && isDefaultHome
+    val tabs = remember(homeModeEnabled) {
+        buildList {
+            if (homeModeEnabled) add(TAB_APPS)
+            addAll(listOf(TAB_START, TAB_TRACKS, TAB_ARTISTS, TAB_ALBUMS, TAB_PLAYLISTS, TAB_SETTINGS))
+        }
     }
     fun pageOf(tab: String) = tabs.indexOf(tab).coerceAtLeast(0)
     val pagerState = rememberPagerState(initialPage = pageOf(TAB_START), pageCount = { tabs.size })
@@ -186,10 +185,13 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
         }
     }
 
-    LaunchedEffect(pagerState.currentPage) {
-        if (tabs.getOrNull(pagerState.currentPage) != TAB_TRACKS) {
-            isSearchVisible = false
-            searchQuery = ""
+    // currentPage はコンポーズ中に読まない。読むと、ページを半分越えるたびにホーム全体が組み直される
+    LaunchedEffect(tabs) {
+        snapshotFlow { tabs.getOrNull(pagerState.currentPage) }.collect { tab ->
+            if (tab != TAB_TRACKS) {
+                isSearchVisible = false
+                searchQuery = ""
+            }
         }
     }
 
@@ -213,7 +215,7 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
                 keyboardController?.hide()
             }
             // ホーム画面として動いているときは終了しない。start ページへ戻るだけ
-            homeModeEnabled && isDefaultHome -> {
+            actsAsHome -> {
                 if (pagerState.currentPage != pageOf(TAB_START)) {
                     coroutineScope.launch { pagerState.animateScrollToPage(pageOf(TAB_START)) }
                 }
@@ -316,29 +318,23 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
                     )
                 }
             } else {
-                // 【③ コンテンツエリア (HorizontalPager)】
+                // 【③ コンテンツエリア (PanoramaPager)】
                 // 以前は CompositingStrategy.Offscreen + BlendMode.DstIn で上端を削っていたが、
                 // 全画面のオフスクリーン合成が毎フレーム走って旧機でカクつく原因になっていた。
                 // また pageOffset をコンポーズ段階で読んでいたため、スワイプ中毎フレーム全タブが再コンポーズされていた。
                 // ここでは pageOffset の読み取りを描画フェーズ（offsetOf ラムダ）に閉じ込め、Offscreen 合成も使わない。
                 val showDeviceInfo by viewModel.showDeviceInfo.collectAsState()
 
-                // ページが止まりきるまでは、次の指を pager が先に取るので、縦のスクロールが効かない。
-                // 既定ではゆっくり離したときの寄せが 500ms・バネも柔らかく長いので、どちらも短くする
-                HorizontalPager(
+                PanoramaPager(
                     state = pagerState,
-                    modifier = Modifier.fillMaxSize(),
-                    flingBehavior = PagerDefaults.flingBehavior(
-                        state = pagerState,
-                        lowVelocityAnimationSpec = tween(durationMillis = 220, easing = LinearOutSlowInEasing),
-                        snapAnimationSpec = spring(stiffness = Spring.StiffnessMedium, visibilityThreshold = 1f)
-                    )
+                    modifier = Modifier.fillMaxSize()
                 ) { page ->
                     val tabName = tabs.getOrNull(page)
                     val offsetOf = { (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction }
                     val title: @Composable () -> Unit = {
-                        when (tabName) {
-                            TAB_START -> StartHeaderClock(
+                        when {
+                            // start の時計はホームのときだけ。ほかはページ名を出す
+                            tabName == TAB_START && actsAsHome -> StartHeaderClock(
                                 showDeviceInfo = showDeviceInfo,
                                 onOpenClock = { navController.navigate("desk_clock") },
                                 // 時刻の下端を、ほかのページ名の下端とそろえる
@@ -398,8 +394,6 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
             onOpenPlayer = { navController.navigate("player") },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
-                .padding(bottom = 12.dp)
         )
 
         // 戻る1回目の合図。画面の枠がふわっと光る。
@@ -451,21 +445,20 @@ fun SongsListTab(
     // 長押しでプレイリストに入れようとしている曲（null なら画面を出さない）
     var addingSong by remember { mutableStateOf<MediaItem?>(null) }
 
-    // tracks では、開いたときに並ぶ行だけ入場のアニメーションを付ける。
-    // スクロールで後から出てくる行にも付けると、速くスクロールしたとき行が出遅れて消えて見える
-    var initialEnterDone by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        delay(600)
-        initialEnterDone = true
+    // ページは捨てずに持つので、見えなくなったら開き直したときの形に戻す
+    OnPageVisibility { visible ->
+        if (!visible) {
+            addingSong = null
+            expandedSongId = currentMediaItem?.mediaId
+        }
     }
-    val animateEnter = isAlbumView || !initialEnterDone
 
     // 再生中の曲は開いて目立たせるだけで、その位置まで一覧を勝手にスクロールはしない
     LaunchedEffect(currentMediaItem?.mediaId) {
         expandedSongId = currentMediaItem?.mediaId
     }
 
-    val bottomPadding = 96.dp + extraBottomPadding
+    val bottomPadding = miniPlayerClearance() + extraBottomPadding
     val context = LocalContext.current
     val strings = LocalStrings.current
     val isScanning by viewModel.isScanning.collectAsState()
@@ -501,7 +494,8 @@ fun SongsListTab(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .then(if (animateEnter) Modifier.metroEnter(index - 1) else Modifier)
+                        // ページの時計は、後からスクロールで出る行には終わった値を返すので、出遅れない
+                        .metroEnter(index - 1)
                         .metroTilt()
                         .combinedClickable(onLongClick = { addingSong = song }) {
                             if (io.github.drawerdev.musicplayer.ui.DemoLibrary.isDemoItem(song)) {
@@ -607,10 +601,11 @@ fun ArtistsListTab(viewModel: MainViewModel, navController: NavController, heade
     val artists by viewModel.artists.collectAsState()
     val strings = LocalStrings.current
     val context = LocalContext.current
+    OnPageVisibility { visible -> if (!visible) menuArtist = null }
 
     androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
         columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(columns),
-        contentPadding = PaddingValues(start = MetroSpacing.pageMargin, top = if (header != null) 0.dp else 40.dp, end = MetroSpacing.pageMargin, bottom = MINI_PLAYER_CLEARANCE),
+        contentPadding = PaddingValues(start = MetroSpacing.pageMargin, top = if (header != null) 0.dp else 40.dp, end = MetroSpacing.pageMargin, bottom = miniPlayerClearance()),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalArrangement = Arrangement.spacedBy(ARTIST_ROW_GAP),
         modifier = Modifier.fillMaxSize().navigationBarsPadding()
@@ -746,10 +741,14 @@ fun AlbumsGridTab(songs: List<MediaItem>, navController: NavController, viewMode
     var menuAlbum by remember { mutableStateOf<String?>(null) }
     val columns by viewModel.albumGridColumns.collectAsState()
     val context = LocalContext.current
-    val albums = songs.distinctBy { it.mediaMetadata.albumTitle?.toString()?.takeIf { s -> s.isNotBlank() } ?: "Unknown Album" }.sortedBy { (it.mediaMetadata.albumTitle?.toString() ?: "Unknown Album").lowercase() }
+    val albums = remember(songs) {
+        songs.distinctBy { it.mediaMetadata.albumTitle?.toString()?.takeIf { s -> s.isNotBlank() } ?: "Unknown Album" }
+            .sortedBy { (it.mediaMetadata.albumTitle?.toString() ?: "Unknown Album").lowercase() }
+    }
+    OnPageVisibility { visible -> if (!visible) menuAlbum = null }
     androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
         columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(columns),
-        contentPadding = PaddingValues(start = MetroSpacing.pageMargin, top = if (header != null) 0.dp else 40.dp, end = MetroSpacing.pageMargin, bottom = MINI_PLAYER_CLEARANCE),
+        contentPadding = PaddingValues(start = MetroSpacing.pageMargin, top = if (header != null) 0.dp else 40.dp, end = MetroSpacing.pageMargin, bottom = miniPlayerClearance()),
         horizontalArrangement = Arrangement.spacedBy(MetroSpacing.tileGap),
         verticalArrangement = Arrangement.spacedBy(MetroSpacing.tileGap),
         modifier = Modifier.fillMaxSize().navigationBarsPadding()
@@ -801,10 +800,18 @@ fun PlaylistsGridTab(viewModel: MainViewModel, navController: NavController, hea
     var menuPlaylist by remember { mutableStateOf<io.github.drawerdev.musicplayer.ui.PlaylistItem?>(null) }
     var renaming by remember { mutableStateOf<io.github.drawerdev.musicplayer.ui.PlaylistItem?>(null) }
     var deleting by remember { mutableStateOf<io.github.drawerdev.musicplayer.ui.PlaylistItem?>(null) }
+    OnPageVisibility { visible ->
+        if (!visible) {
+            creating = false
+            menuPlaylist = null
+            renaming = null
+            deleting = null
+        }
+    }
 
     androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
         columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(columns),
-        contentPadding = PaddingValues(start = MetroSpacing.pageMargin, top = if (header != null) 0.dp else 40.dp, end = MetroSpacing.pageMargin, bottom = MINI_PLAYER_CLEARANCE),
+        contentPadding = PaddingValues(start = MetroSpacing.pageMargin, top = if (header != null) 0.dp else 40.dp, end = MetroSpacing.pageMargin, bottom = miniPlayerClearance()),
         horizontalArrangement = Arrangement.spacedBy(MetroSpacing.tileGap),
         verticalArrangement = Arrangement.spacedBy(MetroSpacing.tileGap),
         modifier = Modifier.fillMaxSize().navigationBarsPadding()
@@ -1296,6 +1303,7 @@ private fun TracksTitleActions(
     val sortCriteria by viewModel.songsSortCriteria.collectAsState()
     val sortAscending by viewModel.songsSortAscending.collectAsState()
     var isSortMenuExpanded by remember { mutableStateOf(false) }
+    OnPageVisibility { visible -> if (!visible) isSortMenuExpanded = false }
     val accent = MoriginalTheme.colors.accent
 
     Row(

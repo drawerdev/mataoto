@@ -1,15 +1,22 @@
 package io.github.drawerdev.musicplayer.core.designsystem.component
 
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -21,6 +28,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.abs
 
 /**
@@ -82,6 +90,48 @@ fun Modifier.metroTilt(
         }
 }
 
+/** 入場の行ごとの遅れ。長いリストで待たされないよう [ENTER_MAX_STEPS] で頭打ちにする。 */
+private const val ENTER_STAGGER_MS = 30
+private const val ENTER_MAX_STEPS = 9
+private const val ENTER_DURATION_MS = 200
+
+/** いちばん遅い行が出終わるまでの時間 */
+private const val ENTER_TOTAL_MS = ENTER_MAX_STEPS * ENTER_STAGGER_MS + ENTER_DURATION_MS
+
+/** ページの入場の時計（見え始めてからのミリ秒）。配られていないところでは行が自分で動きを持つ。 */
+val LocalMetroEnterClock = staticCompositionLocalOf<State<Float>?> { null }
+
+/** 見え始めてから [elapsedMs] 経ったときの、[index] 番目の行の出具合（0〜1）。 */
+fun metroEnterProgress(elapsedMs: Float, index: Int): Float {
+    val delayMs = index.coerceIn(0, ENTER_MAX_STEPS) * ENTER_STAGGER_MS
+    return FastOutSlowInEasing.transform(((elapsedMs - delayMs) / ENTER_DURATION_MS).coerceIn(0f, 1f))
+}
+
+/**
+ * ページごとに 1 つ持つ入場の時計。ページは捨てずに持つので、行の LaunchedEffect では
+ * 見えないうちに動き終わってしまう。見え始めるたびに最初から進める。
+ */
+@Composable
+fun rememberMetroEnterClock(visible: () -> Boolean): State<Float> {
+    val animations = LocalMetroAnimations.current
+    val clock = remember(animations) { mutableFloatStateOf(if (animations) 0f else ENTER_TOTAL_MS.toFloat()) }
+    val currentVisible by rememberUpdatedState(visible)
+    if (animations) {
+        LaunchedEffect(clock) {
+            snapshotFlow { currentVisible() }.collectLatest { shown ->
+                // 見えなくなった時点で戻す。次に見えた最初のコマで、出終わった形が出ないように
+                clock.floatValue = 0f
+                if (shown) {
+                    animate(0f, ENTER_TOTAL_MS.toFloat(), animationSpec = tween(ENTER_TOTAL_MS, easing = LinearEasing)) { value, _ ->
+                        clock.floatValue = value
+                    }
+                }
+            }
+        }
+    }
+    return clock
+}
+
 /**
  * リスト項目が下からすっと現れる動き（WPのスタガード表示）。
  * index に応じて開始を少しずつ遅らせる。長いリストで待たされないよう遅延は頭打ちにする。
@@ -89,14 +139,24 @@ fun Modifier.metroTilt(
 fun Modifier.metroEnter(index: Int): Modifier = composed {
     if (!LocalMetroAnimations.current) return@composed this
 
+    // ページの時計があれば描画の段階で読むだけにする。行ごとの状態も組み直しも要らない
+    val clock = LocalMetroEnterClock.current
+    if (clock != null) {
+        return@composed this.graphicsLayer {
+            val progress = metroEnterProgress(clock.value, index)
+            alpha = progress
+            translationY = (1f - progress) * 32.dp.toPx()
+        }
+    }
+
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        delay((index.coerceIn(0, 9)) * 30L)
+        delay((index.coerceIn(0, ENTER_MAX_STEPS)) * ENTER_STAGGER_MS.toLong())
         shown = true
     }
     val progress by animateFloatAsState(
         targetValue = if (shown) 1f else 0f,
-        animationSpec = tween(200, easing = FastOutSlowInEasing),
+        animationSpec = tween(ENTER_DURATION_MS, easing = FastOutSlowInEasing),
         label = "metroEnter"
     )
 
@@ -118,7 +178,8 @@ fun Modifier.metroTurnstile(pageOffset: () -> Float): Modifier = composed {
     this.graphicsLayer {
         val clamped = pageOffset().coerceIn(-1f, 1f)
         rotationY = clamped * -28f
-        alpha = 1f - abs(clamped) * 0.55f
+        // 隣で待っているページは描かない。傾けたページの端が、画面の端からのぞいて見えるため
+        alpha = if (abs(clamped) >= 0.998f) 0f else 1f - abs(clamped) * 0.55f
         transformOrigin = TransformOrigin(if (clamped > 0f) 0f else 1f, 0.5f)
         cameraDistance = 24f * density
     }

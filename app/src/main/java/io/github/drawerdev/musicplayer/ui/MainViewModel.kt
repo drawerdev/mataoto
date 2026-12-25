@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import io.github.drawerdev.musicplayer.ui.screen.MINI_DISC_STANDARD_STEP
 import io.github.drawerdev.musicplayer.core.player.controller.MusicController
 import io.github.drawerdev.musicplayer.core.player.repository.LocalMediaRepository
 import io.github.drawerdev.musicplayer.core.player.data.SettingsRepository
@@ -200,6 +201,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _showDeviceInfo = MutableStateFlow(false)
     val showDeviceInfo: StateFlow<Boolean> = _showDeviceInfo.asStateFlow()
 
+    // ミニプレーヤーの CD の大きさ（段の番号）
+    private val _miniPlayerDiscSize = MutableStateFlow(MINI_DISC_STANDARD_STEP)
+    val miniPlayerDiscSize: StateFlow<Int> = _miniPlayerDiscSize.asStateFlow()
+
+    // 卓上画面の夜の表示
+    private val _deskClockNight = MutableStateFlow(false)
+    val deskClockNight: StateFlow<Boolean> = _deskClockNight.asStateFlow()
+
     // 曲が 0 曲のときのデモ表示
     private val _demoModeEnabled = MutableStateFlow(false)
     val demoModeEnabled: StateFlow<Boolean> = _demoModeEnabled.asStateFlow()
@@ -374,6 +383,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { settingsRepository.getHiddenApps().collect { _hiddenApps.value = it } }
         viewModelScope.launch { settingsRepository.getSecretColorsUnlocked().collect { _secretColorsUnlocked.value = it } }
         viewModelScope.launch { settingsRepository.getShowDeviceInfo().collect { _showDeviceInfo.value = it } }
+        viewModelScope.launch { settingsRepository.getMiniPlayerDiscSize().collect { _miniPlayerDiscSize.value = it } }
+        viewModelScope.launch { settingsRepository.getDeskClockNight().collect { _deskClockNight.value = it } }
         viewModelScope.launch { settingsRepository.getDemoModeEnabled().collect { _demoModeEnabled.value = it } }
         viewModelScope.launch {
             settingsRepository.getUserPlaylistsJson().collect { _userPlaylists.value = parseUserPlaylists(it) }
@@ -812,6 +823,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun saveShowDeviceInfo(enabled: Boolean) {
         _showDeviceInfo.value = enabled
         viewModelScope.launch { settingsRepository.saveShowDeviceInfo(enabled) }
+    }
+
+    fun saveMiniPlayerDiscSize(step: Int) {
+        _miniPlayerDiscSize.value = step
+        viewModelScope.launch { settingsRepository.saveMiniPlayerDiscSize(step) }
+    }
+
+    fun saveDeskClockNight(night: Boolean) {
+        _deskClockNight.value = night
+        viewModelScope.launch { settingsRepository.saveDeskClockNight(night) }
     }
 
     fun setDemoModeEnabled(enabled: Boolean) {

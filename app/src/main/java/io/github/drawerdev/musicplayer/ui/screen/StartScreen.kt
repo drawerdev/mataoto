@@ -120,10 +120,17 @@ fun StartPage(
     var editingKey by remember { mutableStateOf<String?>(null) }
     if (editingKey != null && pinnedTiles.none { it.key == editingKey }) editingKey = null
     BackHandler(enabled = editingKey != null) { editingKey = null }
+    // ページは捨てずに持つ。残すと、ほかのページで戻るキーを押したときに、見えない編集を閉じるだけになる
+    OnPageVisibility { visible ->
+        if (!visible) {
+            editingKey = null
+            menuAlbum = null
+        }
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().navigationBarsPadding(),
-        contentPadding = PaddingValues(start = MetroSpacing.pageMargin, top = if (header != null) 0.dp else 24.dp, end = MetroSpacing.pageMargin, bottom = MINI_PLAYER_CLEARANCE),
+        contentPadding = PaddingValues(start = MetroSpacing.pageMargin, top = if (header != null) 0.dp else 24.dp, end = MetroSpacing.pageMargin, bottom = miniPlayerClearance()),
         verticalArrangement = Arrangement.spacedBy(START_ITEM_GAP)
     ) {
         header?.let { item(key = "header") { it() } }
@@ -626,14 +633,17 @@ fun AppsPage(viewModel: MainViewModel, header: (@Composable () -> Unit)? = null)
     var folderOpen by rememberSaveable { mutableStateOf(false) }
     // 長押しで出すポップアップの相手（null なら出さない）
     var menuApp by remember { mutableStateOf<AppEntry?>(null) }
-    LaunchedEffect(Unit) { viewModel.loadLaunchableApps() }
+    // ページは捨てずに持つので、開くたびの読み直しは見え始めるときに行う
+    OnPageVisibility { visible ->
+        if (visible) viewModel.loadLaunchableApps() else menuApp = null
+    }
 
     // アンインストールされたアプリのキーは記録に残っても一覧には出ない
     val (hiddenApps, visibleApps) = remember(apps, hiddenKeys) { apps.partition { it.key in hiddenKeys } }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().navigationBarsPadding(),
-        contentPadding = PaddingValues(start = 24.dp, top = if (header != null) 0.dp else 24.dp, end = 24.dp, bottom = MINI_PLAYER_CLEARANCE),
+        contentPadding = PaddingValues(start = 24.dp, top = if (header != null) 0.dp else 24.dp, end = 24.dp, bottom = miniPlayerClearance()),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         header?.let { item(key = "header") { it() } }
@@ -768,6 +778,3 @@ const val TAB_ARTISTS = "artists"
 const val TAB_ALBUMS = "albums"
 const val TAB_PLAYLISTS = "playlists"
 const val TAB_SETTINGS = "controls"
-
-/** 画面下のミニプレイヤーに隠れないよう、各ページの一覧の末尾に空ける高さ。 */
-val MINI_PLAYER_CLEARANCE = 120.dp

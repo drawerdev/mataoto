@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.RepeatOne
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
@@ -37,6 +38,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
+import kotlin.math.roundToInt
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -66,7 +70,8 @@ import io.github.drawerdev.musicplayer.ui.MainViewModel
 fun PlayerScreen(
     viewModel: MainViewModel,
     onBack: () -> Unit,
-    onOpenEqualizer: () -> Unit = {}
+    onOpenEqualizer: () -> Unit = {},
+    onOpenClock: () -> Unit = {}
 ) {
     val isPlaying by viewModel.musicController.isPlaying.collectAsState()
     val currentMediaItem by viewModel.musicController.currentMediaItem.collectAsState()
@@ -144,18 +149,31 @@ fun PlayerScreen(
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             // 【ヘッダー】戻るボタン・NOW PLAYING・イコライザーボタン
-            // 左右のボタンの数が違うので、Row で並べず、見出しを画面の中央に置く
+            // 左右は 2 つずつのボタンなので、中央の見出しと重ならない。見出しは画面の中央に置く
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp)
             ) {
-                IconButton(onClick = onBack, modifier = Modifier.align(Alignment.CenterStart)) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
-                        tint = Color.White
-                    )
+                Row(modifier = Modifier.align(Alignment.CenterStart)) {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = Color.White
+                        )
+                    }
+                    // 卓上の時計の画面。幅の狭い画面では見出しに触れるので、戻るボタンの側へ寄せる
+                    IconButton(
+                        onClick = onOpenClock,
+                        modifier = if (MoriginalTheme.isCompact) Modifier.offset(x = (-8).dp) else Modifier
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Schedule,
+                            contentDescription = strings.deskClock,
+                            tint = Color.White.copy(alpha = 0.8f)
+                        )
+                    }
                 }
                 Column(
                     modifier = Modifier.align(Alignment.Center),
@@ -165,7 +183,7 @@ fun PlayerScreen(
                         text = "NOW PLAYING",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = 2.sp,
+                        letterSpacing = if (MoriginalTheme.isCompact) 1.sp else 2.sp,
                         color = MoriginalTheme.colors.accent
                     )
                     if (sleepLabel != null) {
@@ -479,12 +497,16 @@ fun CompactDiscPlayer(
     isPlaying: Boolean,
     spin: Boolean = true,
     discSize: Dp = 276.dp,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    periodMillis: Int = 8000,
+    playingRing: Dp = 4.dp,
+    idleRing: Dp = 1.dp, // 0.dp なら縁を描かない
+    shadow: Dp = 20.dp
 ) {
-    // CDの回転（再生中 8秒で1回転）。設定の「CD を回す」で切り替える
+    // CDの回転（再生中は periodMillis で1回転）。設定の「CD を回す」で切り替える
     val rotation = remember { Animatable(0f) }
     LaunchedEffect(isPlaying, spin) {
-        if (isPlaying && spin) rotation.spinForever(periodMillis = 8000)
+        if (isPlaying && spin) rotation.spinForever(periodMillis = periodMillis)
     }
 
     // 横画面など高さが狭い場所でも楕円に潰れないよう aspectRatio(1f) で正円を保ち、
@@ -493,14 +515,19 @@ fun CompactDiscPlayer(
         modifier = modifier
             .size(discSize)
             .aspectRatio(1f)
-            .shadow(elevation = 20.dp, shape = CircleShape)
+            .shadow(elevation = shadow, shape = CircleShape)
             .clip(CircleShape)
             .background(Color(0xFF141414))
             // 回っていなくても再生中と分かるよう、再生中は縁をアクセント色にする
-            .border(
-                width = if (isPlaying) 4.dp else 1.dp,
-                color = if (isPlaying) MoriginalTheme.colors.accent else Color.White.copy(alpha = 0.35f),
-                shape = CircleShape
+            .then(
+                // 幅 0 の border は細い線になるので、付けない
+                if ((if (isPlaying) playingRing else idleRing) > 0.dp) {
+                    Modifier.border(
+                        width = if (isPlaying) playingRing else idleRing,
+                        color = if (isPlaying) MoriginalTheme.colors.accent else Color.White.copy(alpha = 0.35f),
+                        shape = CircleShape
+                    )
+                } else Modifier
             )
             .graphicsLayer { rotationZ = rotation.value },
         contentAlignment = Alignment.Center
@@ -600,6 +627,15 @@ fun CompactDiscPlayer(
             }
         }
     }
+}
+
+/**
+ * 中心 ([cx], [cy]) に、一辺 [px] の正方形として置く。
+ * 画面からはみ出す大きさでも、縮んだりずれたりしない。
+ */
+internal fun Modifier.centeredAt(cx: Float, cy: Float, px: Int): Modifier = layout { measurable, _ ->
+    val placeable = measurable.measure(Constraints.fixed(px, px))
+    layout(0, 0) { placeable.place((cx - px / 2f).roundToInt(), (cy - px / 2f).roundToInt()) }
 }
 
 private fun formatTime(ms: Long): String {
