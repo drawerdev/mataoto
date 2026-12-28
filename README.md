@@ -5,12 +5,12 @@
 <h1 align="center">Mataoto (また音)</h1>
 
 <p align="center">
-  Turn an old Android phone into a music player worth looking at.<br>
-  古い Android を、眺めて楽しい音楽専用機に。
+  A music player worth looking at. Turns an old phone into a dedicated player.<br>
+  眺めて楽しい音楽プレイヤー。古いスマホを音楽専用機に。
 </p>
 
 <p align="center">
-  <strong>Free · No ads · No network access · Android 5.0+ · 2.6 MB · Beta · GPL-3.0-or-later</strong>
+  <strong>Free · No ads · No network access · Android 5.0–17 · 2.6 MB · Beta · GPL-3.0-or-later</strong>
 </p>
 
 <p align="center">
@@ -40,13 +40,31 @@ Plays the music files already on your phone. Big type slides sideways across pan
 
 Mataoto is an independent app. It is not affiliated with Microsoft, Sony or Google.
 
+### Common questions
+
+#### Mataoto or Mataoto Lite: which one should I install?
+
+Mataoto on Android 5.0–17. Choose Lite on Android 2.1–4.4, or on phones up to Android 14 if you want it lighter.
+
+#### Can it replace the home screen?
+
+Yes. Turn on "music home" in Settings, then choose it as the home app.
+
+#### Does it work without an internet connection?
+
+Yes, always. It plays the music files on your phone, and it has no `INTERNET` permission.
+
+#### Do headphone and Bluetooth buttons work?
+
+Yes. Checked on real phones in December 2026: play and pause with wired headphones on a Sony Xperia Z5 Compact (Android 7.0), and play, pause and next track with wireless earphones on a Pixel 6 (Android 17).
+
 ### Download
 
-Get the APK from [Releases](https://github.com/drawerdev/mataoto/releases/latest) and follow the [steps on the website](https://mataoto.netlify.app/en/#install). Android 5.0 or later; tested on real phones from Android 5.1 to 17. On Android 7.0 and earlier, GitHub may show a certificate warning, so use https://mataoto.netlify.app/ instead. Releases and that website are the only official sources.
+Get the APK from [Releases](https://github.com/drawerdev/mataoto/releases/latest) and follow the [steps on the website](https://mataoto.netlify.app/en/#install). Made for Android 5.0–17; tested on real phones from Android 5.1 to 17. On Android 7.0 and earlier, GitHub may show a certificate warning, so use https://mataoto.netlify.app/ instead. Releases and that website are the only official sources.
 
 ### Designed for
 
-Runs on Android 5.0, 5.1, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 and 17 (Lollipop and later). One APK.
+Runs on Android 5.0, 5.1, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 and 17. One APK.
 
 | | |
 |---|---|
@@ -66,6 +84,7 @@ The app has no `INTERNET` permission, so it cannot go online.
 | `android.permission.FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Keeping music playing in the background (the playback service). |
 | `android.permission.MODIFY_AUDIO_SETTINGS` | The equalizer (audio effects). |
 | `android.permission.ACCESS_NOTIFICATION_POLICY` | Quiet mode: muting the ringtone changes the ringer mode, which needs access to the notification policy. |
+| `android.permission.ACCESS_NETWORK_STATE` | Added by the playback library (Media3). It only checks whether there is a connection; the app still cannot go online. |
 
 ### Is it safe?
 
@@ -127,9 +146,10 @@ AI is used in development.
 
 ### Other apps by drawerdev
 
-- [Mataoto Lite](https://github.com/drawerdev/mataotolite) — A light music player and home screen for old Android phones. (Android 2.1–14)
-- [Kurakagi](https://github.com/drawerdev/kurakagi) — An offline two-factor authenticator (TOTP) for old Android phones. (Android 2.1+)
-- [HauntChat](https://github.com/drawerdev/hauntchat) — AI chat for old Android phones. Start free, or bring your own key. (Android 2.3+)
+- [Mataoto Lite](https://github.com/drawerdev/mataotolite) — The light edition of Mataoto: a music player and home screen. (Android 2.1–14)
+- [Kurakagi](https://github.com/drawerdev/kurakagi) — An offline two-factor authenticator (TOTP) for old and new Android phones. (Android 2.1–17)
+- [HauntChat](https://github.com/drawerdev/hauntchat) — AI chat for old and new Android phones. Start free, or bring your own key. (Android 2.3–17, BlackBerry 10)
+- [TrailPocket](https://github.com/drawerdev/trailpocket) — Offline map, search and walking or cycling routes for old and new Android phones. (Android 4.4–17)
 
 See <https://drawerdev.github.io/> for the full list.
 
@@ -147,13 +167,31 @@ Mataoto's official accounts are listed [on the website](https://mataoto.netlify.
 
 個人が作っているアプリです。Microsoft、Sony、Google とは関係ありません。
 
+### よくある質問
+
+#### Mataoto と Mataoto Lite、どちらを入れればいいですか？
+
+Android 5.0〜17 は Mataoto です。2.1〜4.4 の端末か、14 までの端末で軽さを優先するなら Lite です。
+
+#### ホーム画面にできますか？
+
+できます。設定の「music home」をオンにして、ホームアプリに選びます。
+
+#### インターネットにつながなくても使えますか？
+
+いつでも使えます。端末の中の曲を再生するアプリで、`INTERNET` の権限がありません。
+
+#### イヤホンや Bluetooth のボタンは使えますか？
+
+使えます。2026 年 12 月に実機で確かめました。Sony Xperia Z5 Compact（Android 7.0）と有線のイヤホンで再生と一時停止、Pixel 6（Android 17）とワイヤレスイヤホンで再生・一時停止・次の曲です。
+
 ### 入手
 
-[Releases](https://github.com/drawerdev/mataoto/releases/latest) から APK を入手して、[Web サイトの手順](https://mataoto.netlify.app/#install)のとおりに入れてください。Android 5.0 以上。Android 7.0 以下では GitHub で証明書の警告が出ることがあるので、https://mataoto.netlify.app/ を使ってください。公式の入手先は、ここの Releases とこの Web サイトだけです。
+[Releases](https://github.com/drawerdev/mataoto/releases/latest) から APK を入手して、[Web サイトの手順](https://mataoto.netlify.app/#install)のとおりに入れてください。Android 5.0〜17 向けです。Android 7.0 以下では GitHub で証明書の警告が出ることがあるので、https://mataoto.netlify.app/ を使ってください。公式の入手先は、ここの Releases とこの Web サイトだけです。
 
 ### 設計の対象
 
-Android 5.0、5.1、6、7、8、9、10、11、12、13、14、15、16、17 で使えるように作っています（Lollipop 以降、APK は 1 本）。
+Android 5.0、5.1、6、7、8、9、10、11、12、13、14、15、16、17 で使えるように作っています（APK は 1 本）。
 
 | | |
 |---|---|
@@ -173,6 +211,7 @@ Android 5.0、5.1、6、7、8、9、10、11、12、13、14、15、16、17 で使
 | `android.permission.FOREGROUND_SERVICE`・`FOREGROUND_SERVICE_MEDIA_PLAYBACK` | 裏でも音楽を鳴らし続けるため（再生サービス）。 |
 | `android.permission.MODIFY_AUDIO_SETTINGS` | イコライザー（音の効果）のため。 |
 | `android.permission.ACCESS_NOTIFICATION_POLICY` | quiet mode のため。着信音を消すと着信モードが変わるので、通知ポリシーへのアクセスが要ります。 |
+| `android.permission.ACCESS_NETWORK_STATE` | 再生ライブラリ（Media3）が付ける権限です。つながっているかを見るだけで、通信はできません。 |
 
 ### 安全ですか？
 
@@ -229,9 +268,10 @@ GPL-3.0-or-later（GNU General Public License v3.0 以降。`LICENSE`）。改�
 
 ### drawerdev のほかのアプリ
 
-- [Mataoto Lite](https://github.com/drawerdev/mataotolite) — 古い Android のための、ホーム画面にもなる軽い音楽プレイヤー。（Android 2.1–14）
-- [Kurakagi](https://github.com/drawerdev/kurakagi) — 古い Android のための、通信しない 2 段階認証（TOTP）。（Android 2.1+）
-- [HauntChat](https://github.com/drawerdev/hauntchat) — 古い Android で使える AI チャット。無料で始められます。自分のキーも使えます。（Android 2.3+）
+- [Mataoto Lite](https://github.com/drawerdev/mataotolite) — Mataoto の軽量版。ホーム画面にもなる音楽プレイヤー。（Android 2.1〜14）
+- [Kurakagi](https://github.com/drawerdev/kurakagi) — 通信しない 2 段階認証（TOTP）。古い端末でも、新しい端末でも。（Android 2.1〜17）
+- [HauntChat](https://github.com/drawerdev/hauntchat) — 古い端末でも、新しい端末でも使える AI チャット。無料で始められます。自分のキーも使えます。（Android 2.3〜17、BlackBerry 10）
+- [TrailPocket](https://github.com/drawerdev/trailpocket) — 通信しない地図。検索と、徒歩・自転車の道案内も。（Android 4.4〜17）
 
 一覧は <https://drawerdev.github.io/> にあります。
 
