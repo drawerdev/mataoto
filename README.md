@@ -153,7 +153,7 @@ AI is used in development.
 - [Mataoto Lite](https://github.com/drawerdev/mataotolite) — The light edition of Mataoto: a music player and home screen. (Android 2.1–14)
 - [Kurakagi](https://github.com/drawerdev/kurakagi) — An offline two-factor authenticator (TOTP) for old and new Android phones. (Android 2.1–17)
 - [HauntChat](https://github.com/drawerdev/hauntchat) — AI chat for old and new Android phones. Start free, or bring your own key. (Android 2.3–17, BlackBerry 10)
-- [PocketHop](https://github.com/drawerdev/pockethop) — iPhone, PC, BlackBerry 10, Windows Phone: connect them all to one Android phone. (Android 2.3–17, BlackBerry 10)
+- [HopHutch](https://github.com/drawerdev/hophutch) — iPhone, PC, BlackBerry 10, Windows Phone: connect them all to one Android phone. (Android 2.3–17, BlackBerry 10)
 - [TrailPocket](https://github.com/drawerdev/trailpocket) — Offline map, search and walking or cycling routes for old and new Android phones. (Android 4.4–17)
 
 See <https://drawerdev.github.io/> for the full list.
@@ -280,7 +280,7 @@ GPL-3.0-or-later（GNU General Public License v3.0 以降。`LICENSE`）。改�
 - [Mataoto Lite](https://github.com/drawerdev/mataotolite) — Mataoto の軽量版。ホーム画面にもなる音楽プレイヤー。（Android 2.1〜14）
 - [Kurakagi](https://github.com/drawerdev/kurakagi) — 通信しない 2 段階認証（TOTP）。古い端末でも、新しい端末でも。（Android 2.1〜17）
 - [HauntChat](https://github.com/drawerdev/hauntchat) — 古い端末でも、新しい端末でも使える AI チャット。無料で始められます。自分のキーも使えます。（Android 2.3〜17、BlackBerry 10）
-- [PocketHop](https://github.com/drawerdev/pockethop) — iPhone も PC も、BlackBerry 10 も Windows Phone も、Android 1 台につながる。（Android 2.3〜17、BlackBerry 10）
+- [HopHutch](https://github.com/drawerdev/hophutch) — iPhone も PC も、BlackBerry 10 も Windows Phone も、Android 1 台につながる。（Android 2.3〜17、BlackBerry 10）
 - [TrailPocket](https://github.com/drawerdev/trailpocket) — 通信しない地図。検索と、徒歩・自転車の道案内も。（Android 4.4〜17）
 
 一覧は <https://drawerdev.github.io/> にあります。
