@@ -65,10 +65,11 @@ private val BAND_PRESSED_COLOR = Color(0xFF162222)
 private val CAPSULE_RADIUS = 28.dp
 
 /**
- * 全画面共通のミニプレーヤー。画面の下に浮く角丸のカプセルと、右端で切れてのぞく CD。
+ * 全画面共通のミニプレーヤー。画面の下に浮く角丸のカプセルと CD。
  *
  * カプセル（と、その右の CD の下）を押すと再生画面、横にはじくと前の曲・次の曲。
- * CD はカプセルの上へ 0.1d はみ出し、はみ出した高さの部分は後ろの一覧に触れる。
+ * 「小」の CD はカプセルの中に収まる。それより大きい CD は右端で切れてのぞき、
+ * カプセルの上へ 0.1d はみ出す。はみ出した高さの部分は後ろの一覧に触れる。
  * 左と下のすき間・ナビゲーションバーの分はこの中で空け、触っても何もしない。
  */
 @Composable
@@ -98,7 +99,7 @@ fun GlobalPlayerControlsFab(
     val rightInset = with(density) { navigationBars.getRight(this, layoutDirection).toDp() }
 
     val discSize = LocalMiniPlayerDiscSize.current
-    val bandTop = discSize * 0.1f
+    val bandTop = miniDiscOverhang(discSize)
     val accent = MoriginalTheme.colors.accent
     val pageMargin = MetroSpacing.pageMargin
     val interaction = remember { MutableInteractionSource() }
@@ -157,7 +158,7 @@ fun GlobalPlayerControlsFab(
                 .pointerInput(Unit) { detectTapGestures { } }
         )
 
-        val buttonsStart = maxWidth - rightInset - discSize * 0.9f - 96.dp
+        val buttonsStart = maxWidth - rightInset - miniDiscLeftFromEnd(discSize, sideGap) - 96.dp
         val textStart = bandLeft + textInset
         val textWidth = (buttonsStart - 4.dp - textStart).coerceAtLeast(0.dp)
 
@@ -205,9 +206,10 @@ fun GlobalPlayerControlsFab(
                 .drawBehind {
                     val total = duration.value
                     val fraction = if (total > 0L) (position.value.toFloat() / total).coerceIn(0f, 1f) else 0f
-                    // カプセルの上の辺: 左の角丸の先から、CD の縁と交わる所まで
+                    // カプセルの上の辺: 左の角丸の先から、CD の縁と交わる所（CD が中に収まるときは右の角丸の手前）まで
                     val start = CAPSULE_RADIUS.toPx()
-                    val end = (maxWidth - rightInset - discSize * 0.7f - bandLeft).toPx()
+                    val endGap = miniProgressEndFromEnd(discSize, sideGap, CAPSULE_RADIUS)
+                    val end = (maxWidth - rightInset - endGap - bandLeft).toPx()
                     val length = (end - start).coerceAtLeast(0f)
                     val done = length * fraction
                     val line = 2.dp.toPx()
@@ -275,10 +277,10 @@ fun GlobalPlayerControlsFab(
             ) { viewModel.musicController.skipToNext() }
         }
 
-        // 右端からのぞく CD。押した指は下の帯に届くので、ここには clickable を付けない
+        // CD（小はカプセルの中、ほかは右端からのぞく）。押した指は下の帯に届くので、ここには clickable を付けない
         val discPx = with(density) { discSize.roundToPx() }
-        val centerX = with(density) { (maxWidth - rightInset - discSize * 0.4f).toPx() }
-        val centerY = with(density) { (bandTop + discSize * 0.4f).toPx() }
+        val centerX = with(density) { (maxWidth - rightInset - miniDiscCenterFromEnd(discSize, sideGap)).toPx() }
+        val centerY = with(density) { (bandTop + miniDiscCenterFromBandTop(discSize)).toPx() }
         CompactDiscPlayer(
             artworkUri = item.mediaMetadata.artworkUri,
             title = title,

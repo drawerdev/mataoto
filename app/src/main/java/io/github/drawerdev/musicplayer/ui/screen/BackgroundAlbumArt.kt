@@ -1,6 +1,9 @@
 package io.github.drawerdev.musicplayer.ui.screen
 
+import android.content.Context
+import android.net.Uri
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.EaseInOutSine
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -18,7 +21,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import coil.compose.AsyncImage
+import coil.imageLoader
 import coil.request.ImageRequest
+import coil.size.Precision
+import coil.size.Scale
 import io.github.drawerdev.musicplayer.ui.MainViewModel
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
@@ -31,6 +37,23 @@ private const val MAX_DECODE_SIZE = 480
 
 /** ぼかすときのデコードサイズ（px）。どうせ 96px に縮めるので小さく読む。 */
 private const val BLUR_DECODE_SIZE = 256
+
+/** 画像が切り替わるときの時間。切り替え間隔の設定に関係なく一定（短い間隔でも速くしない）。 */
+private const val ART_CROSSFADE_MS = 3_000
+
+/**
+ * 先読みと表示で同じ内容の要求にする（メモリキャッシュに当たるように）。
+ * scale と precision は、AsyncImage が Crop のときに補う値と合わせて明示する。
+ */
+private fun artRequest(context: Context, uri: Uri, decodeSize: Int, blurRadius: Int): ImageRequest =
+    ImageRequest.Builder(context)
+        .data(uri)
+        .size(decodeSize)
+        .scale(Scale.FILL)
+        .precision(Precision.INEXACT)
+        .apply { if (blurRadius > 0) transformations(BlurTransformation(blurRadius)) }
+        .crossfade(false)
+        .build()
 
 /**
  * 端末内のアルバムアートを背景にうっすら表示する。
@@ -94,20 +117,26 @@ fun BackgroundAlbumArt(
 
     val brightnessRatio = (brightness.coerceIn(0, 100)) / 100f
 
+    // 次の画像を読み終えてから切り替えを始める（遅い端末で途中から急に出ないように）。
+    // 最初の 1 枚は待たずにすぐ出す。
+    var displayedUri by remember { mutableStateOf(shownUri) }
+    LaunchedEffect(shownUri) {
+        if (shownUri != null && shownUri != displayedUri) {
+            // 失敗しても例外は出ないので、そのまま切り替える
+            context.imageLoader.execute(artRequest(context, shownUri, decodeSize, blurRadius))
+        }
+        displayedUri = shownUri
+    }
+
     Box(modifier = modifier) {
         Crossfade(
-            targetState = shownUri,
-            animationSpec = tween(durationMillis = 1500),
+            targetState = displayedUri,
+            animationSpec = tween(durationMillis = ART_CROSSFADE_MS, easing = EaseInOutSine),
             label = "background-art"
         ) { uri ->
             if (uri != null) {
                 AsyncImage(
-                    model = ImageRequest.Builder(context)
-                        .data(uri)
-                        .size(decodeSize)
-                        .apply { if (blurRadius > 0) transformations(BlurTransformation(blurRadius)) }
-                        .crossfade(false)
-                        .build(),
+                    model = artRequest(context, uri, decodeSize, blurRadius),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()

@@ -176,8 +176,8 @@ class SettingsRepository(private val context: Context) {
     fun getShowDeviceInfo(): Flow<Boolean> = read(SHOW_DEVICE_INFO_KEY, false)
     suspend fun saveShowDeviceInfo(enabled: Boolean) = write(SHOW_DEVICE_INFO_KEY, enabled)
 
-    /** ミニプレーヤーの CD の大きさ。段の番号 0=小 1=標準 2=大 3=特大（デフォルト: 1） */
-    fun getMiniPlayerDiscSize(): Flow<Int> = read(MINI_PLAYER_DISC_SIZE_KEY, 1)
+    /** ミニプレーヤーの CD の大きさ。段の番号 0=小 1=標準 2=大（デフォルト: 1）。3 以上（以前の特大）は大にする */
+    fun getMiniPlayerDiscSize(): Flow<Int> = read(MINI_PLAYER_DISC_SIZE_KEY, 1).map { it.coerceAtMost(2) }
     suspend fun saveMiniPlayerDiscSize(step: Int) = write(MINI_PLAYER_DISC_SIZE_KEY, step)
 
     /** 卓上画面の夜の表示（デフォルト: false） */
@@ -338,10 +338,10 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
-    /** 背景アートのぼかし強度（0-100、デフォルト: 60） */
+    /** 背景アートのぼかし強度（0-100、デフォルト: 0） */
     fun getBackgroundArtBlur(): Flow<Int> {
         return context.themeDataStore.data.map { prefs ->
-            prefs[BACKGROUND_ART_BLUR_KEY] ?: 60
+            prefs[BACKGROUND_ART_BLUR_KEY] ?: 0
         }
     }
 

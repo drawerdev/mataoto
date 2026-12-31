@@ -98,7 +98,7 @@ The app has no `INTERNET` permission, so it cannot go online.
 
 | | SHA-256 |
 |---|---|
-| APK (1.0.0-beta.3) | `d260e331348977233007edfbd6a875f0e6a5a396181b22d3b1a63fafb2ac495c` |
+| APK (1.0.0-beta.4) | `7fe56654c0adb5d1c86154e02deabb6b98f4fffa4ab99a3ed32dda0dd8c21a95` |
 | Signing certificate (same for every version) | `75c9bbd7733633dfb4e1f49ad822455416d1af53c8550d6bfe03525d5ac3848e` |
 
 Builds you make yourself are signed with your own key, so they can't be installed over the official APK.

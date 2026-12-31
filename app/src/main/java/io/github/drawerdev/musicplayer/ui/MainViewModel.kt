@@ -129,7 +129,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _backgroundArtIntervalSec = MutableStateFlow(6)
     val backgroundArtIntervalSec: StateFlow<Int> = _backgroundArtIntervalSec.asStateFlow()
 
-    private val _backgroundArtBlur = MutableStateFlow(60)
+    private val _backgroundArtBlur = MutableStateFlow(0)
     val backgroundArtBlur: StateFlow<Int> = _backgroundArtBlur.asStateFlow()
 
     private val _backgroundArtBrightness = MutableStateFlow(50)
